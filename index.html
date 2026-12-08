@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>자동차과 문제은행</title>
-<meta name="description" content="자동차과 필기시험 연습 · 모의고사 · 오답노트">
+<title>서울공고 미래자동차과 문제은행</title>
+<meta name="description" content="서울공고 미래자동차과 필기시험 연습 · 모의고사 · 오답노트">
 <meta name="theme-color" content="#2457e6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -38,8 +38,9 @@
     justify-content: center; gap: 14px; background: #fff; text-align: center; padding: 24px; transition: opacity .25s; }
   #splash.off { opacity: 0; pointer-events: none; }
   #splash img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 20px rgba(36, 87, 230, .25); }
-  #splash h1 { font-size: 20px; margin: 6px 0 0; }
-  #splash p { margin: 0; color: var(--sub); font-size: 14px; }
+  #splash h1 { font-size: 20px; line-height: 1.35; margin: 6px 0 0; word-break: keep-all; }
+  #splash h1 span { display: inline-block; }
+  #splash p { margin: 0; color: var(--sub); font-size: 14px; word-break: keep-all; }
   .spin { width: 28px; height: 28px; border: 3px solid #d5defa; border-top-color: var(--blue); border-radius: 50%;
     animation: r .9s linear infinite; }
   @keyframes r { to { transform: rotate(360deg); } }
@@ -70,11 +71,11 @@
   <button class="x" id="close" aria-label="닫기">×</button>
 </div>
 
-<iframe id="app" title="자동차과 문제은행" allow="clipboard-write"></iframe>
+<iframe id="app" title="서울공고 미래자동차과 문제은행" allow="clipboard-write"></iframe>
 
 <div id="splash">
   <img src="icon-192.png" alt="">
-  <h1>자동차과 문제은행</h1>
+  <h1><span>서울공고 미래자동차과</span> <span>문제은행</span></h1>
   <div class="spin" aria-hidden="true"></div>
   <p id="msg">여는 중이에요. 처음에는 몇 초 걸릴 수 있어요.</p>
   <p id="slow">계속 안 열리면 <a id="direct" href="#">여기를 누르세요</a>.</p>

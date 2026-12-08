@@ -1,5 +1,5 @@
 // 앱 껍데기(이 폴더 파일)만 저장해 두었다가 빨리 띄움. 문제·기록은 늘 구글 사이트에서 가져옴.
-var CACHE = 'jbk-app-v3';
+var CACHE = 'jbk-app-v4';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
