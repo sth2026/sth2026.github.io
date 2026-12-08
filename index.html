@@ -18,7 +18,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #fff; color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
-  body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+  body { display: flex; flex-direction: column; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   #app { flex: 1; width: 100%; border: 0; display: block; }
 
   /* 설치 안내 띠 (앱으로 설치하기 전, 브라우저에서 열었을 때만) */
