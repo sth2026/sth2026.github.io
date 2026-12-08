@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>자동차과 문제은행</title>
+<meta name="description" content="자동차과 필기시험 연습 · 모의고사 · 오답노트">
+<meta name="theme-color" content="#2457e6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="문제은행">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root { --blue: #2457e6; --ink: #131a2b; --sub: #5a6377; --line: #e2e6ee; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+  #app { flex: 1; width: 100%; border: 0; display: block; }
+
+  /* 설치 안내 띠 (앱으로 설치하기 전, 브라우저에서 열었을 때만) */
+  #bar { display: none; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; background: #f3f6ff;
+    border-bottom: 1px solid #d5defa; font-size: 14px; line-height: 1.35; }
+  #bar.on { display: flex; }
+  #bar img { width: 32px; height: 32px; border-radius: 8px; flex: none; }
+  #bar .t { flex: 1; min-width: 0; }
+  #bar .t b { display: block; font-size: 14px; }
+  #bar .t span { color: var(--sub); font-size: 12.5px; }
+  .btn { border: 0; border-radius: 99px; background: var(--blue); color: #fff; font: inherit; font-weight: 700;
+    font-size: 14px; padding: 8px 14px; white-space: nowrap; cursor: pointer; }
+  .x { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--sub); padding: 4px 6px; cursor: pointer; }
+
+  /* 처음 여는 동안 보이는 화면 */
+  #splash { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 14px; background: #fff; text-align: center; padding: 24px; transition: opacity .25s; }
+  #splash.off { opacity: 0; pointer-events: none; }
+  #splash img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 20px rgba(36, 87, 230, .25); }
+  #splash h1 { font-size: 20px; margin: 6px 0 0; }
+  #splash p { margin: 0; color: var(--sub); font-size: 14px; }
+  .spin { width: 28px; height: 28px; border: 3px solid #d5defa; border-top-color: var(--blue); border-radius: 50%;
+    animation: r .9s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  #slow { display: none; }
+  #slow a { color: var(--blue); font-weight: 700; }
+
+  /* 설치 방법 안내 창 */
+  #sheet { position: fixed; inset: 0; z-index: 10; display: none; align-items: flex-end; justify-content: center;
+    background: rgba(19, 26, 43, .45); }
+  #sheet.on { display: flex; }
+  #sheet .card { width: 100%; max-width: 480px; background: #fff; border-radius: 18px 18px 0 0;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+  #sheet h2 { margin: 0 0 12px; font-size: 18px; }
+  #sheet ol { margin: 0 0 16px; padding-left: 22px; font-size: 15px; line-height: 1.7; }
+  .k { display: inline-block; padding: 0 7px; border: 1px solid #c3cad6; border-bottom-width: 2px; border-radius: 6px;
+    background: #f6f8fc; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  #sheet .row { display: flex; gap: 8px; }
+  #sheet .row .btn { flex: 1; padding: 12px; }
+  .btn.gray { background: #eef1f6; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div id="bar" role="region" aria-label="앱 설치 안내">
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>앱으로 설치하기</b><span>홈 화면 아이콘으로 바로 열려요</span></div>
+  <button class="btn" id="install">설치</button>
+  <button class="x" id="close" aria-label="닫기">×</button>
+</div>
+
+<iframe id="app" title="자동차과 문제은행" allow="clipboard-write"></iframe>
+
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <h1>자동차과 문제은행</h1>
+  <div class="spin" aria-hidden="true"></div>
+  <p id="msg">여는 중이에요. 처음에는 몇 초 걸릴 수 있어요.</p>
+  <p id="slow">계속 안 열리면 <a id="direct" href="#">여기를 누르세요</a>.</p>
+</div>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="card">
+    <h2 id="sheetTitle">앱으로 설치하는 방법</h2>
+    <ol id="steps"></ol>
+    <div class="row" id="sheetBtns"><button class="btn gray" id="sheetClose">닫기</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 실제 문제은행 사이트 (구글 Apps Script 웹앱)
+  var SITE = 'https://script.google.com/macros/s/AKfycbxMV78J7eNXayVu_1P8a8i7KTe-ODrpAHR9UGcLAkb25_BR3Q-gaga0MnjBJzWeTWwk/exec';
+  // 내 컴퓨터에서 시험할 때만: index.html#src=다른주소
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    var m = location.hash.match(/src=([^&]+)/);
+    if (m) SITE = decodeURIComponent(m[1]);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app'), splash = $('splash');
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem('jbkapp.' + k); localStorage.setItem('jbkapp.' + k, v); }
+    catch (e) { return null; }
+  }
+
+  // ── 사이트 띄우기 ──
+  $('direct').href = SITE;
+  var loaded = false;
+  function start() {
+    if (!navigator.onLine) { $('msg').textContent = '인터넷에 연결되어 있지 않아요. 연결되면 자동으로 열려요.'; return; }
+    $('msg').textContent = '여는 중이에요. 처음에는 몇 초 걸릴 수 있어요.';
+    app.src = SITE + (SITE.indexOf('?') < 0 ? '?' : '&') + 'app=1';
+  }
+  app.addEventListener('load', function () {
+    if (!app.getAttribute('src')) return;
+    loaded = true;
+    splash.classList.add('off');
+  });
+  setTimeout(function () { if (!loaded) $('slow').style.display = 'block'; }, 12000);
+  window.addEventListener('online', function () { if (!loaded) start(); });
+  start();
+
+  // ── 서비스 워커 (앱 설치에 필요) ──
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
+  // ── 설치 안내 ──
+  var prompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; showBar(); });
+  window.addEventListener('appinstalled', function () { $('bar').classList.remove('on'); store('hide', '1'); });
+
+  function showBar() {
+    if (isStandalone || store('hide') === '1') return;
+    if (isKakao) {
+      $('bar').querySelector('b').textContent = '카카오톡 안에서 열렸어요';
+      $('bar').querySelector('span').textContent = '다른 브라우저로 열어야 앱으로 설치할 수 있어요';
+      $('install').textContent = '열기';
+    }
+    $('bar').classList.add('on');
+  }
+  // 아이폰·카카오톡·삼성 인터넷 등은 설치 신호가 없으니 잠깐 뒤 그냥 띄움
+  setTimeout(showBar, 1500);
+
+  $('close').onclick = function () { $('bar').classList.remove('on'); store('hide', '1'); };
+
+  function sheet(steps) {
+    $('steps').innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    $('sheet').classList.add('on');
+  }
+  $('sheetClose').onclick = function () { $('sheet').classList.remove('on'); };
+  $('sheet').onclick = function (e) { if (e.target === this) this.classList.remove('on'); };
+
+  $('install').onclick = function () {
+    if (isKakao) {
+      if (isIOS) {
+        sheet(['오른쪽 아래 <span class="k">⋯</span> 또는 <span class="k">공유</span> 버튼을 누릅니다.',
+               '<span class="k">Safari로 열기</span>를 누릅니다.',
+               'Safari에서 아래쪽 <span class="k">공유 ⬆</span> → <span class="k">홈 화면에 추가</span> → <span class="k">추가</span>.']);
+      } else {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]);
+      }
+      return;
+    }
+    if (prompt) {
+      prompt.prompt();
+      prompt.userChoice.then(function (c) { if (c.outcome === 'accepted') $('bar').classList.remove('on'); prompt = null; });
+      return;
+    }
+    if (isIOS) {
+      sheet(['<b>Safari</b>로 이 페이지를 엽니다.',
+             '아래쪽(또는 위쪽) <span class="k">공유 ⬆</span> 버튼을 누릅니다.',
+             '목록을 올려 <span class="k">홈 화면에 추가</span>를 누르고, 오른쪽 위 <span class="k">추가</span>를 누릅니다.',
+             '홈 화면에 생긴 <b>문제은행</b> 아이콘으로 들어오세요.']);
+    } else {
+      sheet(['오른쪽 위(또는 아래) <span class="k">⋮</span> / <span class="k">≡</span> 메뉴를 누릅니다.',
+             '<span class="k">앱 설치</span> 또는 <span class="k">홈 화면에 추가</span>를 누릅니다.<br>(삼성 인터넷: <span class="k">현재 페이지 추가</span> → <span class="k">홈 화면</span>)',
+             '홈 화면에 생긴 <b>문제은행</b> 아이콘으로 들어오세요.']);
+    }
+  };
+})();
+</script>
+</body>
+</html>
